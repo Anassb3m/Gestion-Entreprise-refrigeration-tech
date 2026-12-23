@@ -1,66 +1,68 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Refrigeration Service Management — Laravel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A business operations application designed for a refrigeration and technical-maintenance company. It brings service jobs, staff activity, stock records and commercial documents into one workflow rather than relying on disconnected tools.
 
-## About Laravel
+**Developer portfolio:** [Anass Benameur](https://anass.elevya.tech/)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## The workflow
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```text
+Manager plans an intervention
+        ↓
+Technician views assigned work
+        ↓
+Technician completes the task / report
+        ↓
+Office prepares the relevant commercial documents
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+This repository demonstrates the application source. The separately deployed Azur Froid demonstration is an illustrative version of the domain; this historical checkout should not be assumed to match it exactly.
 
-## Learning Laravel
+## Features represented in the source
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Area | Scope |
+| --- | --- |
+| Intervention management | Task scheduling, assignment, completion and repair records |
+| Technician workflow | Assigned task list, manager/technician navigation and intervention reports |
+| Commercial documents | Quotes, invoices, purchase orders and delivery notes; PDF export routes |
+| Operations | Employee and supplier records, articles, stock movements, customer receipts and cash operations |
+| Dashboard | Manager reporting and operational overview |
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+The task-planning controller contains role checks and an assigned-technician completion check. These are examples of application-level rules; they are not a claim that every authorization path has been security-audited.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Technology
 
-## Laravel Sponsors
+- PHP 8.1+ and Laravel 10
+- Eloquent ORM and relational database migrations
+- Blade-based application views, Vite and Bootstrap
+- Dompdf for document generation
+- PHPUnit for the test framework
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Key entry points: [web routes](routes/web.php), [task-planning controller](app/Http/Controllers/TachePlanningController.php), [backend dependencies](composer.json) and [frontend dependencies](package.json).
 
-### Premium Partners
+## Local setup
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+Use a disposable local database with fictional records. Review the configuration and dependencies before use; never reuse production credentials or import real customer records.
 
-## Contributing
+```bash
+composer install
+# Create .env from the available example/configuration; set local database settings.
+php artisan key:generate
+php artisan migrate
+npm install
+npm run build
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Verification
 
-## Code of Conduct
+```bash
+# Run with isolated test configuration
+php artisan test
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+The repository contains a PHPUnit configuration. A clean local build, application tests and full authorization checks are separate verification tasks; no passing build or customer performance metric is asserted here.
 
-## Security Vulnerabilities
+## Project status
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+A portfolio source snapshot illustrating an operational workflow and its technical implementation. Any production use requires a fresh deployment and security review. Third-party dependencies retain their respective licenses.
