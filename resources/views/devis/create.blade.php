@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
+<div class="container document-page">
     <h1>Ajouter un Devis</h1>
     <form action="{{ route('devis.store') }}" method="POST">
         @csrf
@@ -34,60 +34,11 @@
                 </select>
             </div>
         </div>
-        <div class="mb-3">
-            <label for="total" class="form-label">Total</label>
-            <input type="number" step="0.01" class="form-control" id="total" name="total" value="{{ old('total') }}" required readonly>
-        </div>
-        <h4>Produits</h4>
-        <table class="table table-bordered" id="products-table">
-            <thead>
-                <tr>
-                    <th>Référence</th>
-                    <th>Désignation</th>
-                    <th>Unité</th>
-                    <th>Quantité</th>
-                    <th>Prix Unitaire</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody></tbody>
-        </table>
-        <button type="button" class="btn btn-secondary mb-3" id="add-row">Ajouter un produit</button>
+        <x-line-items/>
         <div class="mb-3">
             <button type="submit" class="btn btn-primary">Enregistrer</button>
             <a href="{{ route('devis.index') }}" class="btn btn-secondary">Annuler</a>
         </div>
     </form>
 </div>
-<script>
-    let rowIdx = 0;
-    document.getElementById('add-row').onclick = function() {
-        const table = document.getElementById('products-table').getElementsByTagName('tbody')[0];
-        const row = table.insertRow();
-        row.innerHTML = `
-            <td><input type="text" name="products[${rowIdx}][reference]" class="form-control"></td>
-            <td><input type="text" name="products[${rowIdx}][designation]" class="form-control"></td>
-            <td><input type="text" name="products[${rowIdx}][unite]" class="form-control"></td>
-            <td><input type="number" name="products[${rowIdx}][quantite]" class="form-control" min="1" value="1"></td>
-            <td><input type="number" name="products[${rowIdx}][prix_unitaire]" class="form-control" step="0.01" min="0"></td>
-            <td><button type="button" class="btn btn-danger btn-sm remove-row">&times;</button></td>
-        `;
-        rowIdx++;
-    };
-    document.getElementById('products-table').addEventListener('click', function(e) {
-        if (e.target.classList.contains('remove-row')) {
-            const row = e.target.closest('tr');
-            row.parentNode.removeChild(row);
-        }
-    });
-    document.getElementById('products-table').addEventListener('input', function() {
-        let total = 0;
-        document.querySelectorAll('#products-table tbody tr').forEach(function(row) {
-            const qty = parseFloat(row.querySelector('[name*="[quantite]"]').value) || 0;
-            const price = parseFloat(row.querySelector('[name*="[prix_unitaire]"]').value) || 0;
-            total += qty * price;
-        });
-        document.getElementById('total').value = total.toFixed(2);
-    });
-</script>
 @endsection

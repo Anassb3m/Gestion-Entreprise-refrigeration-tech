@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Rules\ExistsInCurrentOrganization;
 use Illuminate\Http\Request;
 
 class ArticleController extends Controller
@@ -20,7 +21,8 @@ class ArticleController extends Controller
         $lastModified = Article::latest('updated_at')->first();
         $totalStockValue = Article::selectRaw('SUM(prix_achat * quantite) as total')->value('total');
         // Pagination
-        $articles = Article::latest()->paginate(15);
+        $articles = Article::with('fournisseur')->latest()->paginate(15);
+
         return view('article.index', compact('articles', 'totalArticles', 'lastModified', 'totalStockValue'));
     }
 
@@ -31,6 +33,7 @@ class ArticleController extends Controller
         }
         // Pass fournisseurs for dropdown selection
         $fournisseurs = \App\Models\Fournisseur::all();
+
         return view('article.create', compact('fournisseurs'));
     }
 
@@ -40,18 +43,20 @@ class ArticleController extends Controller
             abort(403);
         }
 
-        $request->validate([
-            'reference' => 'required|string',
+        $data = $request->validate([
+            'reference' => 'nullable|string|max:255',
             'designation' => 'required|string',
             'unite' => 'required|string',
             'prix_achat' => 'required|numeric',
             'prix_vente' => 'required|numeric',
-            'fournisseur_id' => 'nullable|exists:fournisseurs,id',
+            'fournisseur_id' => ['nullable', new ExistsInCurrentOrganization('fournisseurs')],
             'quantite' => 'required|integer',
             'emplacement' => 'nullable|string',
         ]);
 
-        Article::create($request->all());
+        $data['reference'] ??= 'ART-'.strtoupper(\Illuminate\Support\Str::random(10));
+        Article::create($data);
+
         return redirect()->route('articles.index')->with('success', 'Article ajouté');
     }
 
@@ -61,6 +66,7 @@ class ArticleController extends Controller
             abort(403);
         }
         $fournisseurs = \App\Models\Fournisseur::all();
+
         return view('article.edit', compact('article', 'fournisseurs'));
     }
 
@@ -70,18 +76,20 @@ class ArticleController extends Controller
             abort(403);
         }
 
-        $request->validate([
-            'reference' => 'required|string',
+        $data = $request->validate([
+            'reference' => 'nullable|string|max:255',
             'designation' => 'required|string',
             'unite' => 'required|string',
             'prix_achat' => 'required|numeric',
             'prix_vente' => 'required|numeric',
-            'fournisseur_id' => 'nullable|exists:fournisseurs,id',
+            'fournisseur_id' => ['nullable', new ExistsInCurrentOrganization('fournisseurs')],
             'quantite' => 'required|integer',
             'emplacement' => 'nullable|string',
         ]);
 
-        $article->update($request->all());
+        $data['reference'] ??= $article->reference;
+        $article->update($data);
+
         return redirect()->route('articles.index')->with('success', 'Article mis à jour');
     }
 
@@ -92,6 +100,7 @@ class ArticleController extends Controller
         }
 
         $article->delete();
+
         return redirect()->route('articles.index')->with('success', 'Article supprimé');
     }
 }

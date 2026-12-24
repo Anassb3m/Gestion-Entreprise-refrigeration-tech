@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Gazoil;
+use App\Rules\ExistsInCurrentOrganization;
 use Illuminate\Http\Request;
 
 class GazoilController extends Controller
@@ -18,6 +19,7 @@ class GazoilController extends Controller
         $totalGazoil = Gazoil::sum('montant');
         $totalGazoilMonth = Gazoil::whereMonth('date', now()->month)->whereYear('date', now()->year)->sum('montant');
         $gazoils = Gazoil::latest()->paginate(15);
+
         return view('gazoil.index', compact('gazoils', 'totalGazoil', 'totalGazoilMonth'));
     }
 
@@ -28,6 +30,7 @@ class GazoilController extends Controller
         }
         // Pass employes for dropdown selection
         $employes = \App\Models\Employe::all();
+
         return view('gazoil.create', compact('employes'));
     }
 
@@ -46,10 +49,11 @@ class GazoilController extends Controller
             'vehicule' => 'nullable|string',
             'kilometre' => 'nullable|integer',
             'remarque' => 'nullable|string',
-            'employe_id' => 'required|exists:employes,id',
+            'employe_id' => ['required', new ExistsInCurrentOrganization('employes')],
         ]);
 
         Gazoil::create($request->only(['date', 'numero', 'montant', 'technicien', 'deplacement', 'vehicule', 'kilometre', 'remarque', 'employe_id']));
+
         return redirect()->route('gazoils.index')->with('success', 'Consommation ajoutée');
     }
 
@@ -59,6 +63,7 @@ class GazoilController extends Controller
             abort(403);
         }
         $employes = \App\Models\Employe::all();
+
         return view('gazoil.edit', compact('gazoil', 'employes'));
     }
 
@@ -77,10 +82,11 @@ class GazoilController extends Controller
             'vehicule' => 'nullable|string',
             'kilometre' => 'nullable|integer',
             'remarque' => 'nullable|string',
-            'employe_id' => 'required|exists:employes,id',
+            'employe_id' => ['required', new ExistsInCurrentOrganization('employes')],
         ]);
 
         $gazoil->update($request->only(['date', 'numero', 'montant', 'technicien', 'deplacement', 'vehicule', 'kilometre', 'remarque', 'employe_id']));
+
         return redirect()->route('gazoils.index')->with('success', 'Consommation modifiée');
     }
 
@@ -91,7 +97,7 @@ class GazoilController extends Controller
         }
 
         $gazoil->delete();
+
         return redirect()->route('gazoils.index')->with('success', 'Consommation supprimée');
     }
 }
-

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\EncaissementClient;
+use App\Rules\ExistsInCurrentOrganization;
 use Illuminate\Http\Request;
 
 class EncaissementClientController extends Controller
@@ -18,8 +19,9 @@ class EncaissementClientController extends Controller
     {
         $totalEncaissements = EncaissementClient::count();
         $totalMontant = EncaissementClient::sum('montant_debit');
-        $lastEncaissement = EncaissementClient::latest('date')->first();
-        $encaissements = EncaissementClient::latest()->paginate(15);
+        $lastEncaissement = EncaissementClient::latest('date')->orderByDesc('id')->first();
+        $encaissements = EncaissementClient::latest()->orderByDesc('id')->paginate(15);
+
         return view('encaissement_client.index', compact('encaissements', 'totalEncaissements', 'totalMontant', 'lastEncaissement'));
     }
 
@@ -29,6 +31,7 @@ class EncaissementClientController extends Controller
             abort(403);
         }
         $clients = \App\Models\Client::all();
+
         return view('encaissement_client.create', compact('clients'));
     }
 
@@ -47,24 +50,28 @@ class EncaissementClientController extends Controller
             'montant_debit' => 'nullable|numeric',
             'encaisse_par' => 'nullable|string',
             'regle' => 'boolean',
-            'client_id' => 'required|exists:clients,id',
+            'client_id' => ['required', new ExistsInCurrentOrganization('clients')],
         ]);
 
         EncaissementClient::create($request->all());
+
         return redirect()->route('encaissement_clients.index')->with('success', 'Encaissement ajouté');
     }
 
     public function edit(EncaissementClient $encaissementClient)
     {
+        abort_if($encaissementClient->facture_id, 403);
         if (auth()->user()->role !== 'manager') {
             abort(403);
         }
         $clients = \App\Models\Client::all();
+
         return view('encaissement_client.edit', compact('encaissementClient', 'clients'));
     }
 
     public function update(Request $request, EncaissementClient $encaissementClient)
     {
+        abort_if($encaissementClient->facture_id, 403);
         if (auth()->user()->role !== 'manager') {
             abort(403);
         }
@@ -78,10 +85,11 @@ class EncaissementClientController extends Controller
             'montant_debit' => 'nullable|numeric',
             'encaisse_par' => 'nullable|string',
             'regle' => 'boolean',
-            'client_id' => 'required|exists:clients,id',
+            'client_id' => ['required', new ExistsInCurrentOrganization('clients')],
         ]);
 
         $encaissementClient->update($request->all());
+
         return redirect()->route('encaissement_clients.index')->with('success', 'Encaissement modifié');
     }
 
@@ -91,8 +99,9 @@ class EncaissementClientController extends Controller
             abort(403);
         }
 
+        abort_if($encaissementClient->facture_id, 403);
         $encaissementClient->delete();
+
         return redirect()->route('encaissement_clients.index')->with('success', 'Encaissement supprimé');
     }
 }
-

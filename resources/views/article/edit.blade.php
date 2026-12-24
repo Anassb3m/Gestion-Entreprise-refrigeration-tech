@@ -1,21 +1,15 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container py-4">
+<div class="container-fluid px-0">
     <div class="row justify-content-center">
         <div class="col-md-8 col-lg-6">
-            <div class="card shadow border-0 animate__animated animate__fadeInDown">
-                <div class="card-header bg-primary text-white fw-bold fs-4 text-center">
-                    <i class="bi bi-pencil-square"></i> Modifier l'Article
-                </div>
-                <div class="card-body bg-light">
+            <div class="card legacy-panel">
+                <header class="legacy-heading"><h1>Modifier l'Article</h1></header>
+                <div class="card-body bg-white">
                     <form action="{{ route('articles.update', $article) }}" method="POST">
                         @csrf
                         @method('PUT')
-                        <div class="mb-3">
-                            <label for="reference" class="form-label">Référence</label>
-                            <input type="text" class="form-control" id="reference" name="reference" value="{{ old('reference', $article->reference) }}" required>
-                        </div>
                         <div class="mb-3">
                             <label for="designation" class="form-label">Désignation</label>
                             <input type="text" class="form-control" id="designation" name="designation" value="{{ old('designation', $article->designation) }}" required>
@@ -41,7 +35,7 @@
                             <input type="text" class="form-control" id="emplacement" name="emplacement" value="{{ old('emplacement', $article->emplacement) }}">
                         </div>
                         <div class="mb-3">
-                            <label for="fournisseur_id" class="form-label">Fournisseur (relation)</label>
+                            <label for="fournisseur_id" class="form-label">Fournisseur</label>
                             <select class="form-select" id="fournisseur_id" name="fournisseur_id">
                                 <option value="">Aucun</option>
                                 @foreach($fournisseurs as $fournisseur)
@@ -49,9 +43,16 @@
                                 @endforeach
                             </select>
                         </div>
+                        <details class="auxiliary mb-3" @if($errors->has('reference')) open @endif>
+                            <summary>Référence personnalisée (facultatif)</summary>
+                        <div class="mb-3">
+                            <label for="reference" class="form-label">Référence interne</label>
+                            <input type="text" class="form-control" id="reference" name="reference" value="{{ old('reference', $article->reference) }}">
+                        </div>
+                        </details>
                         <div class="d-flex justify-content-between">
-                            <button type="submit" class="btn btn-success px-4"><i class="bi bi-check-circle"></i> Mettre à jour</button>
-                            <a href="{{ route('articles.index') }}" class="btn btn-secondary px-4"><i class="bi bi-x-circle"></i> Annuler</a>
+                            <button type="submit" class="btn btn-success px-4">Mettre à jour</button>
+                            <a href="{{ route('articles.index') }}" class="btn btn-secondary px-4">Annuler</a>
                         </div>
                     </form>
                 </div>
@@ -59,5 +60,5 @@
         </div>
     </div>
 </div>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
 @endsection

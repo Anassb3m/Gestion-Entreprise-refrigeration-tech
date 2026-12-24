@@ -1,11 +1,11 @@
 @extends('layouts.app')
 @section('content')
-<div class="container py-4">
+<div class="container-fluid px-0">
     <div class="row justify-content-center">
         <div class="col-md-8">
             <div class="card shadow animate__animated animate__fadeInDown">
                 <div class="card-header bg-primary text-white">
-                    <h4><i class="bi bi-person-plus"></i> Ajouter un utilisateur</h4>
+                    <h4>Ajouter un utilisateur</h4>
                 </div>
                 <div class="card-body">
                     @if ($errors->any())
@@ -37,7 +37,7 @@
                         </div>
                         <div class="d-flex justify-content-end">
                             <a href="{{ route('user.index') }}" class="btn btn-secondary me-2">Annuler</a>
-                            <button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Enregistrer</button>
+                            <button type="submit" class="btn btn-success">Enregistrer</button>
                         </div>
                     </form>
                 </div>

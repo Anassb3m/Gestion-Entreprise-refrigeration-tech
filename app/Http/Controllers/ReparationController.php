@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Reparation;
+use App\Rules\ExistsInCurrentOrganization;
 use Illuminate\Http\Request;
 
 class ReparationController extends Controller
@@ -16,6 +17,7 @@ class ReparationController extends Controller
     public function index()
     {
         $reparations = Reparation::all();
+
         return view('reparation.index', compact('reparations'));
     }
 
@@ -27,6 +29,7 @@ class ReparationController extends Controller
         $employes = \App\Models\Employe::all();
         // If you want to link to an article, also fetch articles
         $articles = \App\Models\Article::all();
+
         return view('reparation.create', compact('employes', 'articles'));
     }
 
@@ -41,11 +44,12 @@ class ReparationController extends Controller
             'operation' => 'nullable|string',
             'debit' => 'nullable|numeric',
             'credit' => 'nullable|numeric',
-            'employe_id' => 'required|exists:employes,id',
-            'article_id' => 'nullable|exists:articles,id',
+            'employe_id' => ['required', new ExistsInCurrentOrganization('employes')],
+            'article_id' => ['nullable', new ExistsInCurrentOrganization('articles')],
         ]);
 
         \App\Models\Reparation::create($request->all());
+
         return redirect()->route('reparations.index')->with('success', 'Réparation ajoutée');
     }
 
@@ -56,6 +60,7 @@ class ReparationController extends Controller
         }
         $employes = \App\Models\Employe::all();
         $articles = \App\Models\Article::all();
+
         return view('reparation.edit', compact('reparation', 'employes', 'articles'));
     }
 
@@ -70,11 +75,12 @@ class ReparationController extends Controller
             'operation' => 'nullable|string',
             'debit' => 'nullable|numeric',
             'credit' => 'nullable|numeric',
-            'employe_id' => 'required|exists:employes,id',
-            'article_id' => 'nullable|exists:articles,id',
+            'employe_id' => ['required', new ExistsInCurrentOrganization('employes')],
+            'article_id' => ['nullable', new ExistsInCurrentOrganization('articles')],
         ]);
 
         $reparation->update($request->all());
+
         return redirect()->route('reparations.index')->with('success', 'Mise à jour réussie');
     }
 
@@ -85,7 +91,7 @@ class ReparationController extends Controller
         }
 
         $reparation->delete();
+
         return redirect()->route('reparations.index')->with('success', 'Réparation supprimée');
     }
 }
-

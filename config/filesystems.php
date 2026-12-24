@@ -32,7 +32,7 @@ return [
 
         'local' => [
             'driver' => 'local',
-            'root' => storage_path('app'),
+            'root' => env('DEMO_FILES', storage_path('app')),
             'throw' => false,
         ],
 

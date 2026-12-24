@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\TachePlanning;
+use App\Rules\ExistsInCurrentOrganization;
 use Illuminate\Http\Request;
 
 class TachePlanningController extends Controller
@@ -19,12 +20,14 @@ class TachePlanningController extends Controller
         $user = auth()->user();
         if ($user->role === 'technicien') {
             $taches = TachePlanning::where('employe_id', $user->employe_id)->latest()->paginate(15);
+
             return view('tache_planning.index', compact('taches'));
         } else {
             $totalTaches = TachePlanning::count();
             $tachesTerminees = TachePlanning::where('statut', 'Terminé')->count();
             $tachesEnCours = TachePlanning::where('statut', 'En cours')->count();
             $taches = TachePlanning::latest()->paginate(15);
+
             return view('tache_planning.index', compact('taches', 'totalTaches', 'tachesTerminees', 'tachesEnCours'));
         }
     }
@@ -35,6 +38,7 @@ class TachePlanningController extends Controller
             abort(403);
         }
         $employes = \App\Models\Employe::all();
+
         return view('tache_planning.create', compact('employes'));
     }
 
@@ -51,10 +55,11 @@ class TachePlanningController extends Controller
             'technicien' => 'nullable|string',
             'tache' => 'required|string',
             'statut' => 'nullable|string',
-            'employe_id' => 'required|exists:employes,id',
+            'employe_id' => ['required', new ExistsInCurrentOrganization('employes')],
         ]);
 
         \App\Models\TachePlanning::create($request->all());
+
         return redirect()->route('tache_plannings.index')->with('success', 'Tâche ajoutée');
     }
 
@@ -64,6 +69,7 @@ class TachePlanningController extends Controller
             abort(403);
         }
         $employes = \App\Models\Employe::all();
+
         return view('tache_planning.edit', compact('tachePlanning', 'employes'));
     }
 
@@ -80,10 +86,11 @@ class TachePlanningController extends Controller
             'technicien' => 'nullable|string',
             'tache' => 'required|string',
             'statut' => 'nullable|string',
-            'employe_id' => 'required|exists:employes,id',
+            'employe_id' => ['required', new ExistsInCurrentOrganization('employes')],
         ]);
 
         $tachePlanning->update($request->all());
+
         return redirect()->route('tache_plannings.index')->with('success', 'Tâche mise à jour');
     }
 
@@ -94,6 +101,7 @@ class TachePlanningController extends Controller
         }
 
         $tachePlanning->delete();
+
         return redirect()->route('tache_plannings.index')->with('success', 'Tâche supprimée');
     }
 
@@ -107,6 +115,7 @@ class TachePlanningController extends Controller
         }
         $tache->statut = 'Terminé';
         $tache->save();
+
         return redirect()->route('tache_plannings.index')->with('success', 'Tâche marquée comme terminée.');
     }
 }

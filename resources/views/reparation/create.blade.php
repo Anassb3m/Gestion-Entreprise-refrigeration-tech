@@ -3,7 +3,7 @@
 @section('content')
 <div class="container">
     <h1>Ajouter une Réparation</h1>
-    <form action="{{ route('reparation.store') }}" method="POST">
+    <form action="{{ route('reparations.store') }}" method="POST">
         @csrf
         <div class="mb-3">
             <label for="date" class="form-label">Date</label>
@@ -35,7 +35,7 @@
             </select>
         </div>
         <button type="submit" class="btn btn-success">Enregistrer</button>
-        <a href="{{ route('reparation.index') }}" class="btn btn-secondary">Annuler</a>
+        <a href="{{ route('reparations.index') }}" class="btn btn-secondary">Annuler</a>
     </form>
 </div>
 @endsection

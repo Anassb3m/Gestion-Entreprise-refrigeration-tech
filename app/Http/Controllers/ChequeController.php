@@ -1,27 +1,41 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Cheque;
+use App\Support\CurrentOrganization;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ChequeController extends Controller
 {
-    public function index() {
+    public function index()
+    {
         $totalCheques = Cheque::count();
         $totalDebit = Cheque::sum('montant_debit');
         $totalCredit = Cheque::sum('montant_credite');
         $nextCheque = Cheque::where('regle', 0)->orderBy('date')->first();
         $cheques = Cheque::latest()->paginate(15);
+
         return view('cheque.index', compact('cheques', 'totalCheques', 'totalDebit', 'totalCredit', 'nextCheque'));
     }
 
-    public function create() {
+    public function create()
+    {
         return view('cheque.create');
     }
 
-    public function store(Request $request) {
+    public function store(Request $request)
+    {
         $validated = $request->validate([
-            'numero' => 'required|string|unique:cheques,numero',
+            'numero' => [
+                'required',
+                'string',
+                Rule::unique('cheques', 'numero')->where(
+                    'organization_id',
+                    app(CurrentOrganization::class)->id()
+                ),
+            ],
             'date' => 'required|date',
             'description' => 'nullable|string',
             'facture' => 'nullable|string',
@@ -32,16 +46,25 @@ class ChequeController extends Controller
             'regle' => 'boolean',
         ]);
         Cheque::create($validated);
+
         return redirect()->route('cheques.index')->with('success', 'Chèque ajouté avec succès.');
     }
 
-    public function edit(Cheque $cheque) {
+    public function edit(Cheque $cheque)
+    {
         return view('cheque.edit', compact('cheque'));
     }
 
-    public function update(Request $request, Cheque $cheque) {
+    public function update(Request $request, Cheque $cheque)
+    {
         $validated = $request->validate([
-            'numero' => 'required|string|unique:cheques,numero,' . $cheque->id,
+            'numero' => [
+                'required',
+                'string',
+                Rule::unique('cheques', 'numero')
+                    ->where('organization_id', app(CurrentOrganization::class)->id())
+                    ->ignore($cheque->id),
+            ],
             'date' => 'required|date',
             'description' => 'nullable|string',
             'facture' => 'nullable|string',
@@ -52,11 +75,14 @@ class ChequeController extends Controller
             'regle' => 'boolean',
         ]);
         $cheque->update($validated);
+
         return redirect()->route('cheques.index')->with('success', 'Chèque modifié avec succès.');
     }
 
-    public function destroy(Cheque $cheque) {
+    public function destroy(Cheque $cheque)
+    {
         $cheque->delete();
+
         return redirect()->route('cheques.index')->with('success', 'Chèque supprimé avec succès.');
     }
 }

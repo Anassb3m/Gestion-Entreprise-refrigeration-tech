@@ -1,151 +1,162 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="fr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Fractal Tech</title>
-    <!-- Fonts -->
-    <link rel="dns-prefetch" href="//fonts.bunny.net">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <meta name="theme-color" content="#132735">
+    <title>@yield('title', 'Gestion du service') · {{ auth()->user()?->organization?->name ?? 'Réfrigération TECH' }}</title>
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
-    <style>
-        body { background: #f8f9fa; font-family: 'Poppins', 'Segoe UI', Arial, sans-serif; }
-        .navbar-brand { font-weight: bold; letter-spacing: 1px; }
-        .navbar {
-            position: sticky;
-            top: 0;
-            z-index: 1030;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
-        }
-        .card, .table, .dropdown-menu {
-            border-radius: 1rem !important;
-        }
-        .card {
-            transition: box-shadow 0.2s;
-        }
-        .card:hover {
-            box-shadow: 0 4px 24px rgba(0,0,0,0.12);
-        }
-        .btn, .nav-link {
-            transition: background 0.2s, color 0.2s, box-shadow 0.2s;
-        }
-        .table-hover tbody tr:hover {
-            background: #f1f3f6;
-        }
-        .table-striped > tbody > tr:nth-of-type(odd) {
-            background-color: #f8fafc;
-        }
-        .table th, .table td {
-            vertical-align: middle;
-        }
-        @media (max-width: 767px) {
-            .navbar-brand { font-size: 1.2rem; }
-            .table th, .table td { font-size: 0.95rem; }
-        }
-        @media (max-width: 575px) {
-            .navbar-brand { font-size: 1rem; }
-            .table th, .table td { font-size: 0.9rem; }
-        }
-    </style>
+    @stack('styles')
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm mb-4">
-    <div class="container-fluid">
-        <a class="navbar-brand d-flex align-items-center text-primary fw-bold" href="/">
-            Réfrigération TECH
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu" aria-controls="mainMenu" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="mainMenu">
-            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-                @auth
-                    @if(auth()->user()->role === 'manager')
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="navbarDocsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                Documents
-                            </a>
-                            <ul class="dropdown-menu" aria-labelledby="navbarDocsDropdown">
-                                <li><a class="dropdown-item" href="{{ route('factures.index') }}">Factures</a></li>
-                                <li><a class="dropdown-item" href="{{ route('devis.index') }}">Devis</a></li>
-                                <li><a class="dropdown-item" href="{{ route('bon_commandes.index') }}">Bons de Commande</a></li>
-                                <li><a class="dropdown-item" href="{{ route('bon_livraisons.index') }}">Bons de Livraison</a></li>
-                            </ul>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="navbarAdminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                Administration
-                            </a>
-                            <ul class="dropdown-menu" aria-labelledby="navbarAdminDropdown">
-                                <li><a class="dropdown-item" href="{{ route('articles.index') }}">Articles</a></li>
-                                <li><a class="dropdown-item" href="{{ route('gazoils.index') }}">Gazoils</a></li>
-                                <li><a class="dropdown-item" href="{{ route('employes.index') }}">Employés</a></li>
-                                <li><a class="dropdown-item" href="{{ route('fournisseurs.index') }}">Fournisseurs</a></li>
-                                <li><a class="dropdown-item" href="{{ route('cheques.index') }}">Chèques</a></li>
-                                <li><a class="dropdown-item" href="{{ route('encaissement_clients.index') }}">Encaissement Clients</a></li>
-                                <li><a class="dropdown-item" href="{{ route('mouvement_stocks.index') }}">Mouvements de Stock</a></li>
-                                <li><a class="dropdown-item" href="{{ route('operation_caisses.index') }}">Opérations de Caisse</a></li>
-                                <li><a class="dropdown-item" href="{{ route('reparations.index') }}">Réparations</a></li>
-                                <li><a class="dropdown-item" href="{{ route('tache_plannings.index') }}">Tâches Planning</a></li>
-                                <li><a class="dropdown-item" href="{{ route('rapport.index') }}">Rapports</a></li>
-                            </ul>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('dashboard') }}">
-                                <i class="bi bi-bar-chart-fill me-1"></i> Tableau de bord
-                            </a>
-                        </li>
-                    @elseif(auth()->user()->role === 'technicien')
-                        <li class="nav-item"><a class="nav-link" href="{{ route('tache_plannings.index') }}">Mes Tâches</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('rapport.create') }}">Ajouter Rapport</a></li>
+    @auth
+        @php
+            $currentUser = auth()->user();
+            $isManager = $currentUser->role === 'manager';
+            $currentOrganization = $currentUser->organization;
+            $displayName = $currentUser->employe?->nom ?? $currentUser->username;
+            $initial = mb_strtoupper(mb_substr($displayName, 0, 1));
+        @endphp
+        <a class="visually-hidden-focusable" href="#main-content">Aller au contenu</a>
+        <div class="app-shell">
+            <button type="button" class="app-sidebar-backdrop" id="app-sidebar-backdrop" aria-label="Fermer le menu"></button>
+            <aside class="app-sidebar" id="app-sidebar" aria-label="Navigation principale">
+                <a class="app-brand" href="{{ $isManager ? route('dashboard') : route('work-orders.index') }}">
+                    <span class="app-brand-mark" aria-hidden="true">{{ $currentOrganization?->issuer()['mark'] ?? 'AF' }}</span>
+                    <span>
+                        <span class="app-brand-name">{{ $currentOrganization->name }}</span>
+                        <span class="app-brand-caption">Opérations de service</span>
+                    </span>
+                </a>
+
+                <div class="app-nav-label">Espace de travail</div>
+                <nav class="app-nav">
+                    @if($isManager)
+                        <a class="app-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>
+                            <span class="app-nav-icon" aria-hidden="true"><x-symbol name="overview"/></span> Vue d’ensemble
+                        </a>
                     @endif
-                    <li class="nav-item ms-lg-3">
-                        <form action="{{ route('logout') }}" method="POST" class="d-inline">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-danger btn-sm ms-lg-2"><i class="bi bi-box-arrow-right"></i> Déconnexion</button>
-                        </form>
-                    </li>
-                @endauth
-            </ul>
+                    <a class="app-nav-link {{ request()->routeIs('work-orders.*') ? 'active' : '' }}" href="{{ route('work-orders.index') }}" @if(request()->routeIs('work-orders.*')) aria-current="page" @endif>
+                        <span class="app-nav-icon" aria-hidden="true"><x-symbol name="jobs"/></span> {{ $isManager ? 'Interventions' : 'Mes interventions' }}
+                    </a>
+                    @if($isManager)
+                        <a class="app-nav-link {{ request()->routeIs('service-catalog.*') ? 'active' : '' }}" href="{{ route('service-catalog.index') }}" @if(request()->routeIs('service-catalog.*')) aria-current="page" @endif>
+                            <span class="app-nav-icon" aria-hidden="true"><x-symbol name="catalog"/></span> Clients & équipements
+                        </a>
+                    @else
+                        <a class="app-nav-link {{ request()->routeIs('tache_plannings.*') ? 'active' : '' }}" href="{{ route('tache_plannings.index') }}" @if(request()->routeIs('tache_plannings.*')) aria-current="page" @endif>
+                            <span class="app-nav-icon" aria-hidden="true"><x-symbol name="calendar"/></span> Mon planning
+                        </a>
+                        <a class="app-nav-link {{ request()->routeIs('rapport.create') ? 'active' : '' }}" href="{{ route('rapport.create') }}" @if(request()->routeIs('rapport.create')) aria-current="page" @endif>
+                            <span class="app-nav-icon" aria-hidden="true"><x-symbol name="plus"/></span> Nouveau rapport
+                        </a>
+                    @endif
+                </nav>
+
+                @if($isManager)
+                    <div class="app-nav-label">Gestion</div>
+                    <nav class="app-nav">
+                        <a class="app-nav-link {{ request()->routeIs('devis.*') ? 'active' : '' }}" href="{{ route('devis.index') }}">
+                            <span class="app-nav-icon" aria-hidden="true"><x-symbol name="quote"/></span> Devis
+                        </a>
+                        <a class="app-nav-link {{ request()->routeIs('factures.*') ? 'active' : '' }}" href="{{ route('factures.index') }}">
+                            <span class="app-nav-icon" aria-hidden="true"><x-symbol name="invoice"/></span> Factures
+                        </a>
+                        <a class="app-nav-link {{ request()->routeIs('employes.*') ? 'active' : '' }}" href="{{ route('employes.index') }}">
+                            <span class="app-nav-icon" aria-hidden="true"><x-symbol name="team"/></span> Équipe
+                        </a>
+                        <a class="app-nav-link {{ request()->routeIs('articles.*') ? 'active' : '' }}" href="{{ route('articles.index') }}">
+                            <span class="app-nav-icon"><x-symbol name="stock"/></span> Articles & stock
+                        </a>
+                    </nav>
+
+                    <details class="app-nav-more mt-2">
+                        <summary class="app-nav-link">
+                            <span class="app-nav-icon" aria-hidden="true"><x-symbol name="more"/></span> Autres outils
+                        </summary>
+                        <nav class="app-nav app-nav-nested mt-1">
+
+                            <a class="app-nav-link" href="{{ route('fournisseurs.index') }}">Fournisseurs</a>
+                            <a class="app-nav-link" href="{{ route('mouvement_stocks.index') }}">Mouvements de stock</a>
+                            <a class="app-nav-link" href="{{ route('rapport.index') }}">Rapports</a>
+                            <a class="app-nav-link" href="{{ route('bon_commandes.index') }}">Bons de commande</a>
+                            <a class="app-nav-link" href="{{ route('bon_livraisons.index') }}">Bons de livraison</a>
+                            <a class="app-nav-link" href="{{ route('cheques.index') }}">Chèques</a>
+                            <a class="app-nav-link" href="{{ route('encaissement_clients.index') }}">Encaissements</a>
+                            <a class="app-nav-link" href="{{ route('operation_caisses.index') }}">Caisse</a>
+                            <a class="app-nav-link" href="{{ route('gazoils.index') }}">Carburant</a>
+                            <a class="app-nav-link" href="{{ route('reparations.index') }}">Réparations</a>
+                            <a class="app-nav-link" href="{{ route('tache_plannings.index') }}">Tâches planning</a>
+                        </nav>
+                    </details>
+                @endif
+
+                <div class="app-sidebar-spacer"></div>
+                @if($currentOrganization)
+                    <div class="app-organization">
+                        <div class="app-organization-label">Votre organisation</div>
+                        <div class="app-organization-name">{{ $currentOrganization->name }}</div>
+                        @if($isManager)
+                            <a class="small text-white" href="{{ route('company.edit') }}">Paramètres de l’entreprise</a>
+                        @endif
+                    </div>
+                @endif
+                <div class="app-profile">
+                    <span class="app-avatar" aria-hidden="true">{{ $initial }}</span>
+                    <div class="app-profile-meta">
+                        <div class="app-profile-name">{{ $displayName }}</div>
+                        <div class="app-profile-role">{{ $isManager ? 'Gestionnaire' : 'Technicien' }}</div>
+                    </div>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button class="app-logout" type="submit" aria-label="Se déconnecter" title="Se déconnecter">Quitter</button>
+                    </form>
+                </div>
+            </aside>
+
+            <div class="app-main">
+                <header class="app-topbar">
+                    <div class="d-flex align-items-center gap-3">
+                        <button type="button" class="app-menu-toggle" id="app-menu-toggle" aria-controls="app-sidebar" aria-expanded="false" aria-label="Ouvrir le menu">
+                            <span aria-hidden="true">☰</span>
+                        </button>
+                        <strong>{{ $currentOrganization?->name }}</strong>
+                        <div class="app-topbar-date">
+                            {{ now($currentOrganization?->timezone ?? config('app.timezone'))->format('d/m/Y') }}
+                        </div>
+                    </div>
+                    <div class="app-topbar-user">
+                        <span class="app-avatar" aria-hidden="true">{{ $initial }}</span>
+                        <span class="d-none d-sm-inline">{{ $displayName }}</span>
+                    </div>
+                </header>
+                <main class="app-content" id="main-content">
+                    @if($errors->any() && !request()->routeIs('work-orders.*', 'employes.index'))
+                        <div class="alert alert-danger" role="alert">
+                            @foreach($errors->all() as $message)
+                                <div>{{ $message }}</div>
+                            @endforeach
+                        </div>
+                    @endif
+                    @yield('content')
+                </main>
+            </div>
         </div>
-    </div>
-</nav>
-<div class="container-fluid px-2 px-md-4">
-    @yield('content')
-</div>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // Enable dropdowns for all devices
-        var dropdownToggles = document.querySelectorAll('.dropdown-toggle');
-        dropdownToggles.forEach(function(toggle) {
-            toggle.addEventListener('click', function (e) {
-                e.preventDefault();
-                var menu = toggle.nextElementSibling;
-                if (menu.classList.contains('show')) {
-                    menu.classList.remove('show');
-                } else {
-                    document.querySelectorAll('.dropdown-menu.show').forEach(function(openMenu) {
-                        openMenu.classList.remove('show');
-                    });
-                    menu.classList.add('show');
-                }
-            });
-        });
-        // Hide dropdowns when clicking outside
-        document.addEventListener('click', function(e) {
-            if (!e.target.closest('.dropdown')) {
-                document.querySelectorAll('.dropdown-menu.show').forEach(function(openMenu) {
-                    openMenu.classList.remove('show');
-                });
-            }
-        });
-    });
-</script>
+    @else
+        <main class="app-auth-shell">
+            <div class="app-auth-content">
+                <a class="app-brand justify-content-center mb-3 text-decoration-none" href="{{ route('login') }}">
+                    <span class="app-brand-mark"><x-symbol name="snow"/></span>
+                    <span>
+                        <span class="app-brand-name text-dark">Réfrigération TECH</span>
+                        <span class="app-brand-caption text-secondary">Opérations de service</span>
+                    </span>
+                </a>
+                @yield('content')
+            </div>
+        </main>
+    @endauth
+    @stack('scripts')
 </body>
 </html>

@@ -1,14 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container py-4">
+<div class="container-fluid px-0">
     <div class="row justify-content-center">
         <div class="col-md-8 col-lg-6">
-            <div class="card shadow border-0 animate__animated animate__fadeInDown">
-                <div class="card-header bg-primary text-white fw-bold fs-4 text-center">
-                    <i class="bi bi-cash-stack"></i> Ajouter une Opération de Caisse
-                </div>
-                <div class="card-body bg-light">
+            <div class="card legacy-panel">
+                <header class="legacy-heading"><h1>Ajouter une Opération de Caisse</h1></header>
+                <div class="card-body bg-white">
                     <form action="{{ route('operation_caisses.store') }}" method="POST">
                         @csrf
                         <div class="mb-3">
@@ -21,7 +19,14 @@
                         </div>
                         <div class="mb-3">
                             <label for="type" class="form-label">Type</label>
-                            <input type="text" class="form-control" id="type" name="type" value="{{ old('type') }}" required>
+                            <select class="form-select" id="type" name="type" required>
+                                <option value="">Sélectionner un type</option>
+                                <option value="encaissement" {{ old('type') === 'encaissement' ? 'selected' : '' }}>Encaissement</option>
+                                <option value="decaissement" {{ old('type') === 'decaissement' ? 'selected' : '' }}>Décaissement</option>
+                                @if(old('type') === 'décaissement')
+                                    <option value="décaissement" selected>Décaissement</option>
+                                @endif
+                            </select>
                         </div>
                         <div class="mb-3">
                             <label for="montant" class="form-label">Montant</label>
@@ -40,8 +45,8 @@
                             <input type="text" class="form-control" id="responsable" name="responsable" value="{{ old('responsable') }}">
                         </div>
                         <div class="d-flex justify-content-between">
-                            <button type="submit" class="btn btn-success px-4"><i class="bi bi-check-circle"></i> Enregistrer</button>
-                            <a href="{{ route('operation_caisses.index') }}" class="btn btn-secondary px-4"><i class="bi bi-x-circle"></i> Annuler</a>
+                            <button type="submit" class="btn btn-success px-4">Enregistrer</button>
+                            <a href="{{ route('operation_caisses.index') }}" class="btn btn-secondary px-4">Annuler</a>
                         </div>
                     </form>
                 </div>
@@ -49,5 +54,5 @@
         </div>
     </div>
 </div>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
 @endsection

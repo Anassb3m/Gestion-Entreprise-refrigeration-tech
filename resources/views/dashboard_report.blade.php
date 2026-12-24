@@ -136,7 +136,7 @@
         </ul>
     </div>
     <div class="footer">
-        Rapport généré le {{ now()->format('d/m/Y H:i') }} &mdash; Fractal Tech
+        Rapport généré le {{ now()->format('d/m/Y H:i') }} &mdash; {{ auth()->user()->organization->name }}
     </div>
 </body>
 </html>

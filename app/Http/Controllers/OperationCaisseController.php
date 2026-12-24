@@ -17,60 +17,65 @@ class OperationCaisseController extends Controller
     {
         $totalOperations = OperationCaisse::count();
         $totalEncaissement = OperationCaisse::where('type', 'encaissement')->sum('montant');
-        $totalDecaissement = OperationCaisse::where('type', 'decaissement')->sum('montant');
+        $totalDecaissement = OperationCaisse::whereIn('type', ['decaissement', 'décaissement'])->sum('montant');
         $operations = OperationCaisse::latest()->paginate(15);
+
         return view('operation_caisse.index', compact('operations', 'totalOperations', 'totalEncaissement', 'totalDecaissement'));
     }
 
     public function create()
     {
-        $employes = \App\Models\Employe::all();
-        return view('operation_caisse.create', compact('employes'));
+        return view('operation_caisse.create');
     }
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'date' => 'required|date',
             'description' => 'required',
-            'type' => 'required',
-            'montant' => 'required|numeric',
+            'type' => 'required|in:encaissement,decaissement,décaissement',
+            'montant' => 'required|numeric|min:0',
             'mode_paiement' => 'nullable|string',
             'categorie' => 'nullable|string',
             'responsable' => 'nullable|string',
-            'employe_id' => 'required|exists:employes,id',
         ]);
 
-        \App\Models\OperationCaisse::create($request->all());
-        return redirect()->route('operation-caisses.index')->with('success', 'Opération ajoutée');
+        $validated['type'] = $validated['type'] === 'décaissement' ? 'decaissement' : $validated['type'];
+        \App\Models\OperationCaisse::create($validated);
+
+        return redirect()->route('operation_caisses.index')->with('success', 'Opération ajoutée');
     }
 
     public function edit($id)
     {
         $operationCaisse = OperationCaisse::find($id);
+
         return view('operation_caisse.edit', compact('operationCaisse'));
     }
 
     public function update(Request $request, $id)
     {
-        $request->validate([
+        $validated = $request->validate([
             'date' => 'required|date',
             'description' => 'required',
-            'type' => 'required',
-            'montant' => 'required|numeric',
+            'type' => 'required|in:encaissement,decaissement,décaissement',
+            'montant' => 'required|numeric|min:0',
             'mode_paiement' => 'nullable|string',
             'categorie' => 'nullable|string',
             'responsable' => 'nullable|string',
         ]);
-        $operationCaisse= OperationCaisse::find($id);
+        $validated['type'] = $validated['type'] === 'décaissement' ? 'decaissement' : $validated['type'];
+        $operationCaisse = OperationCaisse::find($id);
 
-        $operationCaisse->update($request->all());
+        $operationCaisse->update($validated);
+
         return redirect()->route('operation_caisses.index')->with('success', 'Mise à jour réussie');
     }
 
     public function destroy(OperationCaisse $operationCaisse)
     {
         $operationCaisse->delete();
-        return redirect()->route('operation-caisses.index')->with('success', 'Supprimé avec succès');
+
+        return redirect()->route('operation_caisses.index')->with('success', 'Supprimé avec succès');
     }
 }

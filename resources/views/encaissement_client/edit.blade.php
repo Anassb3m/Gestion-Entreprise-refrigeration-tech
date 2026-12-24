@@ -1,14 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container py-4">
+<div class="container-fluid px-0">
     <div class="row justify-content-center">
         <div class="col-md-8 col-lg-6">
-            <div class="card shadow border-0 animate__animated animate__fadeInDown">
-                <div class="card-header bg-primary text-white fw-bold fs-4 text-center">
-                    <i class="bi bi-pencil-square"></i> Modifier l'Encaissement Client
-                </div>
-                <div class="card-body bg-light">
+            <div class="card legacy-panel">
+                <header class="legacy-heading"><h1>Modifier l'Encaissement Client</h1></header>
+                <div class="card-body bg-white">
                     <form action="{{ route('encaissement_clients.update', $encaissementClient) }}" method="POST">
                         @csrf
                         @method('PUT')
@@ -57,8 +55,8 @@
                             </select>
                         </div>
                         <div class="d-flex justify-content-between">
-                            <button type="submit" class="btn btn-success px-4"><i class="bi bi-check-circle"></i> Mettre à jour</button>
-                            <a href="{{ route('encaissement_clients.index') }}" class="btn btn-secondary px-4"><i class="bi bi-x-circle"></i> Annuler</a>
+                            <button type="submit" class="btn btn-success px-4">Mettre à jour</button>
+                            <a href="{{ route('encaissement_clients.index') }}" class="btn btn-secondary px-4">Annuler</a>
                         </div>
                     </form>
                 </div>
@@ -66,5 +64,5 @@
         </div>
     </div>
 </div>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
 @endsection

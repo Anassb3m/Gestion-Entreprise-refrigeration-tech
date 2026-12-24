@@ -1,9 +1,9 @@
 @extends('layouts.app')
 @section('content')
-<div class="container py-4">
+<div class="container-fluid px-0">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2><i class="bi bi-people"></i> Utilisateurs</h2>
-        <a href="{{ route('user.create') }}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Ajouter</a>
+        <h2>Utilisateurs</h2>
+        <a href="{{ route('user.create') }}" class="btn btn-primary"><x-symbol name="plus"/> Ajouter</a>
     </div>
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
@@ -23,16 +23,15 @@
                 <tbody>
                     @foreach($users as $user)
                         <tr>
-                            <td>{{ $user->id }}</td>
                             <td>{{ $user->username }}</td>
                             <td><span class="badge bg-info text-dark">{{ ucfirst($user->role) }}</span></td>
                             <td>{{ $user->created_at->format('d/m/Y H:i') }}</td>
                             <td>
-                                <a href="{{ route('user.edit', $user) }}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
+                                <a href="{{ route('user.edit', $user) }}" class="btn btn-sm btn-warning">Modifier</a>
                                 <form action="{{ route('user.destroy', $user) }}" method="POST" class="d-inline" onsubmit="return confirm('Supprimer cet utilisateur ?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+                                    <button class="btn btn-sm btn-danger">Supprimer</button>
                                 </form>
                             </td>
                         </tr>

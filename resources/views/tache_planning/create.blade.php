@@ -1,12 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container py-4">
-    <div class="card shadow border-0 animate__animated animate__fadeIn">
-        <div class="card-header bg-primary text-white fw-bold fs-4 text-center">
-            <i class="bi bi-plus-circle"></i> Ajouter une Tâche
-        </div>
-        <div class="card-body bg-light">
+<div class="container-fluid px-0">
+    <div class="card legacy-panel">
+        <header class="legacy-heading"><h1>Nouvelle tâche</h1></header>
+        <div class="card-body bg-white">
             <form action="{{ route('tache_plannings.store') }}" method="POST">
                 @csrf
                 <div class="row mb-3">
@@ -48,10 +46,10 @@
                         </select>
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary w-100 mt-2"><i class="bi bi-save"></i> Enregistrer</button>
+                <button type="submit" class="btn btn-primary w-100 mt-2">Enregistrer</button>
             </form>
         </div>
     </div>
 </div>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
 @endsection

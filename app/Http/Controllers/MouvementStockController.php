@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\MouvementStock;
+use App\Rules\ExistsInCurrentOrganization;
+use App\Services\StockMovementService;
 use Illuminate\Http\Request;
 
 class MouvementStockController extends Controller
@@ -16,11 +18,17 @@ class MouvementStockController extends Controller
 
     public function index()
     {
-        $totalMouvements = MouvementStock::count();
+        $usage = \App\Models\JobPart::query();
+        if (request()->user()->role === 'technicien') {
+            $usage->whereHas('workOrder', fn ($query) => $query->where('assigned_employee_id', request()->user()->employe_id ?? 0));
+        }
+        $parts = (clone $usage)->with('workOrder')->latest()->paginate(10, ['*'], 'parts');
+        $totalMouvements = MouvementStock::count() + $parts->total();
         $totalEntree = MouvementStock::sum('entree');
-        $totalSortie = MouvementStock::sum('sortie');
+        $totalSortie = MouvementStock::sum('sortie') + $usage->sum('quantite');
         $mouvements = MouvementStock::latest()->paginate(15);
-        return view('mouvement_stock.index', compact('mouvements', 'totalMouvements', 'totalEntree', 'totalSortie'));
+
+        return view('mouvement_stock.index', compact('parts', 'mouvements', 'totalMouvements', 'totalEntree', 'totalSortie'));
     }
 
     public function create()
@@ -31,6 +39,7 @@ class MouvementStockController extends Controller
         $articles = \App\Models\Article::all();
         $clients = \App\Models\Client::all();
         $fournisseurs = \App\Models\Fournisseur::all();
+
         return view('mouvement_stock.create', compact('articles', 'clients', 'fournisseurs'));
     }
 
@@ -40,38 +49,23 @@ class MouvementStockController extends Controller
             abort(403);
         }
 
-        $request->validate([
+        $validated = $request->validate([
             'date' => 'required|date',
             'type_operation' => 'required|in:entree,sortie,retour,verification',
-            'article_id' => 'nullable|exists:articles,id',
+            'article_id' => ['nullable', new ExistsInCurrentOrganization('articles')],
             'responsable' => 'nullable|string',
-            'entree' => 'nullable|integer',
-            'sortie' => 'nullable|integer',
-            'fournisseur_id' => 'required|exists:fournisseurs,id',
-            'client_id' => 'required|exists:clients,id',
+            'entree' => 'nullable|integer|min:1|required_if:type_operation,entree,retour|prohibited_unless:type_operation,entree,retour',
+            'sortie' => 'nullable|integer|min:1|required_if:type_operation,sortie|prohibited_unless:type_operation,sortie',
+            'fournisseur_id' => ['required', new ExistsInCurrentOrganization('fournisseurs')],
+            'client_id' => ['required', new ExistsInCurrentOrganization('clients')],
             'ville' => 'required|string',
             'numero_rapport' => 'nullable|string',
             'prix_achat' => 'nullable|numeric',
             'prix_vente' => 'nullable|numeric',
         ]);
 
-        $data = $request->only([
-            'date', 'type_operation', 'article_id', 'responsable', 'entree', 'sortie', 'fournisseur_id', 'client_id', 'ville', 'numero_rapport', 'prix_achat', 'prix_vente'
-        ]);
-        $mouvement = MouvementStock::create($data);
+        app(StockMovementService::class)->create($validated);
 
-        // Update article quantity logic
-        if ($request->article_id) {
-            $article = \App\Models\Article::find($request->article_id);
-            if ($article) {
-                if ($request->type_operation === 'entree' || $request->type_operation === 'retour') {
-                    $article->quantite += (int) $request->entree;
-                } elseif ($request->type_operation === 'sortie') {
-                    $article->quantite -= (int) $request->sortie;
-                }
-                $article->save();
-            }
-        }
         return redirect()->route('mouvement_stocks.index')->with('success', 'Mouvement ajouté');
     }
 
@@ -83,6 +77,7 @@ class MouvementStockController extends Controller
         $articles = \App\Models\Article::all();
         $clients = \App\Models\Client::all();
         $fournisseurs = \App\Models\Fournisseur::all();
+
         return view('mouvement_stock.edit', compact('mouvementStock', 'articles', 'clients', 'fournisseurs'));
     }
 
@@ -92,39 +87,23 @@ class MouvementStockController extends Controller
             abort(403);
         }
 
-        $request->validate([
+        $validated = $request->validate([
             'date' => 'required|date',
             'type_operation' => 'required|in:entree,sortie,retour,verification',
-            'article_id' => 'nullable|exists:articles,id',
+            'article_id' => ['nullable', new ExistsInCurrentOrganization('articles')],
             'responsable' => 'nullable|string',
-            'entree' => 'nullable|integer',
-            'sortie' => 'nullable|integer',
-            'fournisseur_id' => 'required|exists:fournisseurs,id',
-            'client_id' => 'required|exists:clients,id',
+            'entree' => 'nullable|integer|min:1|required_if:type_operation,entree,retour|prohibited_unless:type_operation,entree,retour',
+            'sortie' => 'nullable|integer|min:1|required_if:type_operation,sortie|prohibited_unless:type_operation,sortie',
+            'fournisseur_id' => ['required', new ExistsInCurrentOrganization('fournisseurs')],
+            'client_id' => ['required', new ExistsInCurrentOrganization('clients')],
             'ville' => 'required|string',
             'numero_rapport' => 'nullable|string',
             'prix_achat' => 'nullable|numeric',
             'prix_vente' => 'nullable|numeric',
         ]);
 
-        $data = $request->only([
-            'date', 'type_operation', 'article_id', 'responsable', 'entree', 'sortie', 'fournisseur_id', 'client_id', 'ville', 'numero_rapport', 'prix_achat', 'prix_vente'
-        ]);
-        $mouvementStock->update($data);
+        app(StockMovementService::class)->update($mouvementStock, $validated);
 
-        // Update article quantity logic (optional: only if article or type/entree/sortie changed)
-        if ($request->article_id) {
-            $article = \App\Models\Article::find($request->article_id);
-            if ($article) {
-                // Optionally: recalculate based on difference
-                if ($request->type_operation === 'entree' || $request->type_operation === 'retour') {
-                    $article->quantite += (int) $request->entree;
-                } elseif ($request->type_operation === 'sortie') {
-                    $article->quantite -= (int) $request->sortie;
-                }
-                $article->save();
-            }
-        }
         return redirect()->route('mouvement_stocks.index')->with('success', 'Mouvement mis à jour');
     }
 
@@ -134,7 +113,8 @@ class MouvementStockController extends Controller
             abort(403);
         }
 
-        $mouvementStock->delete();
+        app(StockMovementService::class)->delete($mouvementStock);
+
         return redirect()->route('mouvement_stocks.index')->with('success', 'Mouvement supprimé');
     }
 }

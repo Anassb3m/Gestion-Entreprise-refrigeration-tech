@@ -1,5 +1,8 @@
 # Refrigeration Service Management — Laravel
 
+> **Source snapshot (24 December 2026):** This review branch contains the extended work-order, organization scoping, field report, inventory, billing and payment implementation recovered from the VPS demonstration. It excludes the environment configuration, runtime database, private attachments and demo access credentials. The deployed bundle did not contain the complete newer test suite or original frontend build source. This is intentional source-review evidence, not a verified production or reproducible release. The original main branch and live deployment are unchanged.
+
+
 A business operations application designed for a refrigeration and technical-maintenance company. It brings service jobs, staff activity, stock records and commercial documents into one workflow rather than relying on disconnected tools.
 
 **Developer portfolio:** [Anass Benameur](https://anass.elevya.tech/)

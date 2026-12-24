@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
+<div class="container document-page">
     <h1>Détail du Bon de Commande</h1>
     <div class="card mb-4">
         <div class="card-body">
@@ -14,12 +14,13 @@
             <div><strong>Trimestre :</strong> {{ $bonCommande->trimestre->nom ?? '' }}</div>
         </div>
     </div>
+    <x-document-summary :doc="$bonCommande"/>
     <h4>Produits</h4>
     <div class="table-responsive">
         <table class="table table-bordered">
             <thead>
                 <tr>
-                    <th>Référence</th>
+
                     <th>Désignation</th>
                     <th>Unité</th>
                     <th>Quantité</th>
@@ -29,8 +30,11 @@
             <tbody>
                 @foreach($bonCommande->products as $product)
                 <tr>
-                    <td>{{ $product->reference }}</td>
-                    <td>{{ $product->designation }}</td>
+
+                    <td>{{ $product->designation }}
+                        @if($product->reference)
+                            <details class="auxiliary"><summary>Référence</summary>{{ $product->reference }}</details>
+                        @endif</td>
                     <td>{{ $product->unite }}</td>
                     <td>{{ $product->quantite }}</td>
                     <td>{{ $product->prix_unitaire }}</td>

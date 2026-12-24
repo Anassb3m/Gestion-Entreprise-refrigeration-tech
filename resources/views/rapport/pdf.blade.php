@@ -93,6 +93,9 @@
         </div>
         <div class="section">
             <span class="label">Client :</span> <span class="value">{{ $rapport->client->nom ?? '' }}</span><br>
+            @if($rapport->workOrder)
+                <span class="label">Intervention :</span> <span class="value">{{ $rapport->workOrder->reference }} — {{ $rapport->workOrder->title }}</span><br>
+            @endif
             <span class="label">Date début :</span> <span class="value">{{ $rapport->start_date ? $rapport->start_date->format('Y-m-d H:i') : '' }}</span><br>
             <span class="label">Heure fin :</span> <span class="value">{{ $rapport->end_time }}</span><br>
             <span class="label">Techniciens :</span>
@@ -121,16 +124,19 @@
             <div class="value">{{ $rapport->recommendations }}</div>
         </div>
         <div class="section">
-            <span class="label">Créé par :</span> <span class="value">{{ $rapport->creator->nom ?? '' }}</span>
+            <span class="label">Créé par :</span> <span class="value">{{ $rapport->creatorUser->username ?? $rapport->creator->nom ?? '' }}</span>
         </div>
-        @if($rapport->photo)
+        @if($photoDataUri)
             <div class="section">
                 <span class="label">Photo :</span><br>
-                <img src="{{ public_path('storage/' . $rapport->photo) }}" class="photo">
+                <img src="{{ $photoDataUri }}" class="photo">
             </div>
         @endif
+        @if($rapport->acknowledged_by)
+            <p>Visite confirmée par {{ $rapport->acknowledged_by }}</p>
+        @endif
         <div class="footer">
-            Généré le {{ now()->format('d/m/Y H:i') }} - Fractal Tech
+            Généré le {{ now()->format('d/m/Y H:i') }} - {{ auth()->user()->organization->name }}
         </div>
     </div>
 </body>

@@ -1,327 +1,107 @@
 @extends('layouts.app')
 
+@section('title', 'Vue d’ensemble')
+
 @section('content')
-<div class="container-fluid py-4">
-    <div class="row g-4 mb-4">
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card card-dashboard h-100 border-0 shadow animate__animated animate__fadeInDown">
-                <div class="card-body d-flex align-items-center">
-                    <div class="icon-circle bg-primary text-white me-3">
-                        <i class="bi bi-receipt fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small">Factures</div>
-                        <div class="fs-3 fw-bold">{{ $facturesCount ?? '...' }}</div>
-                    </div>
-                </div>
-            </div>
+<section class="service-dashboard">
+    <header class="app-page-header">
+        <div>
+            <div class="app-eyebrow">Centre de pilotage</div>
+            <h1 class="app-page-title">Vue d’ensemble</h1>
+            <p class="app-page-description">{{ now($serviceOverview['timezone'])->locale('fr')->translatedFormat('l j F Y') }}</p>
         </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card card-dashboard h-100 border-0 shadow animate__animated animate__fadeInDown animate__delay-1s">
-                <div class="card-body d-flex align-items-center">
-                    <div class="icon-circle bg-success text-white me-3">
-                        <i class="bi bi-file-earmark-text fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small">Devis</div>
-                        <div class="fs-3 fw-bold">{{ $devisCount ?? '...' }}</div>
-                    </div>
-                </div>
-            </div>
+        <div class="d-flex gap-2">
+            <a href="{{ route('service-catalog.index') }}" class="btn btn-outline-secondary">Clients & équipements</a>
+            <a href="{{ route('work-orders.create') }}" class="btn btn-primary"><span aria-hidden="true">+</span> Nouvelle intervention</a>
         </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card card-dashboard h-100 border-0 shadow animate__animated animate__fadeInDown animate__delay-2s">
-                <div class="card-body d-flex align-items-center">
-                    <div class="icon-circle bg-warning text-dark me-3">
-                        <i class="bi bi-bag-check fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small">Bons de Commande</div>
-                        <div class="fs-3 fw-bold">{{ $bcCount ?? '...' }}</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card card-dashboard h-100 border-0 shadow animate__animated animate__fadeInDown animate__delay-3s">
-                <div class="card-body d-flex align-items-center">
-                    <div class="icon-circle bg-info text-white me-3">
-                        <i class="bi bi-truck fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small">Bons de Livraison</div>
-                        <div class="fs-3 fw-bold">{{ $blCount ?? '...' }}</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="row g-4 mb-4">
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card card-dashboard h-100 border-0 shadow animate__animated animate__fadeInDown animate__delay-4s">
-                <div class="card-body d-flex align-items-center">
-                    <div class="icon-circle bg-secondary text-white me-3">
-                        <i class="bi bi-people fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small">Employés</div>
-                        <div class="fs-3 fw-bold">{{ $employesCount ?? '...' }}</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card card-dashboard h-100 border-0 shadow animate__animated animate__fadeInDown animate__delay-5s">
-                <div class="card-body d-flex align-items-center">
-                    <div class="icon-circle bg-dark text-white me-3">
-                        <i class="bi bi-cash-coin fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small">Encaissement</div>
-                        <div class="fs-3 fw-bold">{{ number_format($encaissementTotal ?? 0, 2, ',', ' ') }} DH</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card card-dashboard h-100 border-0 shadow animate__animated animate__fadeInDown animate__delay-6s">
-                <div class="card-body d-flex align-items-center">
-                    <div class="icon-circle bg-danger text-white me-3">
-                        <i class="bi bi-credit-card-2-front fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small">Décaissement</div>
-                        <div class="fs-3 fw-bold">{{ number_format($decaissementTotal ?? 0, 2, ',', ' ') }} DH</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card card-dashboard h-100 border-0 shadow animate__animated animate__fadeInDown animate__delay-7s">
-                <div class="card-body d-flex align-items-center">
-                    <div class="icon-circle bg-light text-dark me-3">
-                        <i class="bi bi-calendar-event fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small">Prochain chèque à régler</div>
-                        @if($nextCheque)
-                            <div class="fw-bold">{{ $nextCheque->numero }}</div>
-                            <div class="small">{{ $nextCheque->date ? $nextCheque->date->format('d/m/Y') : '-' }}</div>
-                            <div class="small">{{ $nextCheque->client->nom ?? '-' }}</div>
-                            <div class="fw-bold">{{ number_format($nextCheque->montant_debit, 2) }} DH</div>
-                        @else
-                            <div class="text-muted">Aucun</div>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="row g-4 mb-4">
-        <div class="col-12 col-lg-6">
-            <div class="card card-dashboard h-100 border-0 shadow animate__animated animate__fadeInDown animate__delay-8s">
-                <div class="card-body">
-                    <h6 class="card-title mb-3"><i class="bi bi-fuel-pump me-2"></i>Consommation mensuelle de gazoil (DH)</h6>
-                    <canvas id="gazoilMonthlyChart" height="60"></canvas>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-lg-6">
-            <div class="card card-dashboard h-100 border-0 shadow animate__animated animate__fadeInDown animate__delay-9s">
-                <div class="card-body">
-                    <h6 class="card-title mb-3"><i class="bi bi-cash-stack me-2"></i>Statistiques Chèques</h6>
-                    <ul class="list-unstyled mb-0">
-                        <li><b>Nombre de chèques :</b> {{ $totalCheques }}</li>
-                        <li><b>Total Débit :</b> {{ number_format($totalDebit, 2) }} DH</li>
-                        <li><b>Total Crédité :</b> {{ number_format($totalCredit, 2) }} DH</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="row mb-4">
-        <div class="col-lg-8 mb-4">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-header bg-white border-0 pb-0">
-                    <h5 class="mb-0"><i class="bi bi-graph-up-arrow me-2"></i>Revenus Mensuels</h5>
-                </div>
-                <div class="card-body">
-                    <canvas id="monthlyRevenueChart" height="120"></canvas>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-4 mb-4">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-header bg-white border-0 pb-0">
-                    <h5 class="mb-0"><i class="bi bi-pie-chart-fill me-2"></i>Répartition des Documents</h5>
-                </div>
-                <div class="card-body">
-                    <canvas id="docDistributionChart" height="120"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="row mb-4">
-        <div class="col-lg-6 mb-4">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-header bg-white border-0 pb-0">
-                    <h5 class="mb-0"><i class="bi bi-people-fill me-2"></i>Top Clients</h5>
-                </div>
-                <div class="card-body">
-                    <canvas id="topClientsChart" height="120"></canvas>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-6 mb-4">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-header bg-white border-0 pb-0">
-                    <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i>Top Produits</h5>
-                </div>
-                <div class="card-body">
-                    <canvas id="topProductsChart" height="120"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-white border-0 pb-0 d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="bi bi-lightbulb me-2"></i>Informations & Astuces</h5>
-                    <a href="{{ route('dashboard.report') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-download"></i> Télécharger le rapport analytique</a>
-                </div>
-                <div class="card-body">
-                    <ul class="list-unstyled mb-0">
-                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Générez des PDF pour chaque document en un clic.</li>
-                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Ajoutez dynamiquement des produits à vos documents.</li>
-                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Consultez les statistiques de vos ventes et clients.</li>
-                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Utilisez le menu Documents pour accéder rapidement à tous vos fichiers.</li>
-                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Le tableau de bord est responsive et optimisé pour tous les appareils.</li>
-                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Téléchargez un rapport PDF détaillé de toutes les statistiques et explications.</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script>
-    // Data for charts from backend
-    const gazoilMonthlyLabels = @json($gazoilMonthly->reverse()->map(fn($m) => sprintf('%02d/%d', $m->month, $m->year)));
-    const gazoilMonthlyData = @json($gazoilMonthly->reverse()->map(fn($m) => $m->total));
-    const monthlyRevenueLabels = @json($monthlyRevenue->reverse()->map(fn($m) => sprintf('%02d/%d', $m->month, $m->year)));
-    const monthlyRevenueData = @json($monthlyRevenue->reverse()->map(fn($m) => $m->total));
-    const topClientsLabels = @json($topClients->pluck('nom_client'));
-    const topClientsData = @json($topClients->pluck('total'));
-    const topProductsLabels = @json($topProducts->pluck('designation'));
-    const topProductsData = @json($topProducts->pluck('qty'));
+    </header>
 
-    // DEBUG: Log all chart data to console
-    console.log('gazoilMonthlyLabels', gazoilMonthlyLabels);
-    console.log('gazoilMonthlyData', gazoilMonthlyData);
-    console.log('monthlyRevenueLabels', monthlyRevenueLabels);
-    console.log('monthlyRevenueData', monthlyRevenueData);
-    console.log('topClientsLabels', topClientsLabels);
-    console.log('topClientsData', topClientsData);
-    console.log('topProductsLabels', topProductsLabels);
-    console.log('topProductsData', topProductsData);
+    <div class="metric-grid">
+        @foreach([
+            ['key' => 'unassigned', 'label' => 'À affecter', 'hint' => 'Interventions sans technicien', 'color' => '#d39b27', 'filters' => ['status' => 'new', 'assignment' => 'unassigned']],
+            ['key' => 'scheduled_today', 'label' => "Aujourd'hui", 'hint' => 'Visites et travaux en cours', 'color' => '#2679a8', 'filters' => ['date' => 'today']],
+            ['key' => 'overdue', 'label' => 'En retard', 'hint' => 'Visites planifiées dépassées', 'color' => '#c34b55', 'filters' => ['date' => 'overdue']],
+            ['key' => 'in_progress', 'label' => 'En cours', 'hint' => 'Interventions actives', 'color' => '#278c83', 'filters' => ['status' => 'in_progress']],
+            ['key' => 'completed_without_report', 'label' => 'Rapports manquants', 'hint' => 'Travaux terminés à documenter', 'color' => '#7965a8', 'filters' => ['report' => 'missing']],
+            ['key' => 'emergency_open', 'label' => 'Urgences ouvertes', 'hint' => 'Demandes à priorité urgente', 'color' => '#c34b55', 'filters' => ['priority' => 'emergency', 'active' => '1']],
+        ] as $metric)
+            <div class="metric-cell">
+                <a href="{{ route('work-orders.index', $metric['filters']) }}" class="text-decoration-none" aria-label="{{ $metric['label'] }} : {{ $serviceOverview['counts'][$metric['key']] }} interventions">
+                    <div class="metric" style="--stat-color: {{ $metric['color'] }}">
+                        <div class="metric-inner">
+                            <div class="metric-name">{{ $metric['label'] }}</div>
+                            <div class="metric-number"><x-symbol :name="['team','calendar','clock','jobs','quote','alert'][$loop->index]"/> {{ $serviceOverview['counts'][$metric['key']] }}</div>
+                            <div class="visually-hidden">{{ $metric['hint'] }}</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        @endforeach
+    </div>
 
-    window.addEventListener('DOMContentLoaded', function() {
-        // Only render charts if data is valid arrays
-        if (Array.isArray(gazoilMonthlyLabels) && Array.isArray(gazoilMonthlyData) && gazoilMonthlyLabels.length && gazoilMonthlyData.length) {
-            new Chart(document.getElementById('gazoilMonthlyChart'), {
-                type: 'bar',
-                data: {
-                    labels: gazoilMonthlyLabels,
-                    datasets: [{
-                        label: 'Gazoil (DH)',
-                        data: gazoilMonthlyData,
-                        backgroundColor: 'rgba(13,110,253,0.7)'
-                    }]
-                },
-                options: {
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true } }
-                }
-            });
-        }
-        if (Array.isArray(monthlyRevenueLabels) && Array.isArray(monthlyRevenueData) && monthlyRevenueLabels.length && monthlyRevenueData.length) {
-            new Chart(document.getElementById('monthlyRevenueChart'), {
-                type: 'line',
-                data: {
-                    labels: monthlyRevenueLabels,
-                    datasets: [{
-                        label: 'Revenus (DH)',
-                        data: monthlyRevenueData,
-                        backgroundColor: 'rgba(13,110,253,0.2)',
-                        borderColor: 'rgba(13,110,253,1)',
-                        borderWidth: 3,
-                        tension: 0.4,
-                        fill: true,
-                        pointRadius: 5,
-                        pointHoverRadius: 8
-                    }]
-                },
-                options: {
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true } }
-                }
-            });
-        }
-        new Chart(document.getElementById('docDistributionChart'), {
-            type: 'doughnut',
-            data: {
-                labels: ['Factures', 'Devis', 'Bons de Commande', 'Bons de Livraison'],
-                datasets: [{
-                    data: [{{ $facturesCount ?? 0 }}, {{ $devisCount ?? 0 }}, {{ $bcCount ?? 0 }}, {{ $blCount ?? 0 }}],
-                    backgroundColor: [
-                        'rgba(13,110,253,0.7)',
-                        'rgba(25,135,84,0.7)',
-                        'rgba(255,193,7,0.7)',
-                        'rgba(13,202,240,0.7)'
-                    ],
-                    borderWidth: 2
-                }]
-            },
-            options: { plugins: { legend: { position: 'bottom' } } }
-        });
-        if (Array.isArray(topClientsLabels) && Array.isArray(topClientsData) && topClientsLabels.length && topClientsData.length) {
-            new Chart(document.getElementById('topClientsChart'), {
-                type: 'bar',
-                data: {
-                    labels: topClientsLabels,
-                    datasets: [{
-                        label: 'Montant (DH)',
-                        data: topClientsData,
-                        backgroundColor: 'rgba(25,135,84,0.7)'
-                    }]
-                },
-                options: {
-                    plugins: { legend: { display: false } },
-                    indexAxis: 'y',
-                    scales: { x: { beginAtZero: true } }
-                }
-            });
-        }
-        if (Array.isArray(topProductsLabels) && Array.isArray(topProductsData) && topProductsLabels.length && topProductsData.length) {
-            new Chart(document.getElementById('topProductsChart'), {
-                type: 'bar',
-                data: {
-                    labels: topProductsLabels,
-                    datasets: [{
-                        label: 'Quantité vendue',
-                        data: topProductsData,
-                        backgroundColor: 'rgba(255,193,7,0.7)'
-                    }]
-                },
-                options: {
-                    plugins: { legend: { display: false } },
-                    indexAxis: 'y',
-                    scales: { x: { beginAtZero: true } }
-                }
-            });
-        }
-    });
-</script>
+    @include('service.operations-board', ['zone' => $serviceOverview['timezone']])
+</section>
+<section class="business-overview">
+    <header class="app-page-header align-items-center">
+        <h2 class="h5 fw-bold mb-0">Activité de l’entreprise</h2>
+        <a href="{{ route('dashboard.report') }}" class="btn btn-outline-secondary btn-sm">Télécharger le rapport</a>
+    </header>
+    <div class="dispatch">
+        <section class="card">
+            <header class="panel-heading"><h2>Facturation mensuelle</h2><small>12 derniers mois · DH</small></header>
+            <div class="p-3">
+                @forelse($monthlyRevenue->reverse() as $month)
+                    <div class="bar-line">
+                        <span>{{ sprintf('%02d/%d', $month->month, $month->year) }}</span>
+                        <progress value="{{ $month->total }}" max="{{ max(1,$monthlyRevenue->max('total')) }}"></progress>
+                        <b>{{ number_format($month->total, 2, ',', ' ') }}</b>
+                    </div>
+                @empty
+                    <p>Aucune facture sur cette période.</p>
+                @endforelse
+            </div>
+        </section>
+        <section class="card">
+            <header class="panel-heading"><h2>Documents et équipe</h2></header>
+            <div class="ledger">
+                @foreach([['factures','Factures',$facturesCount],['devis','Devis',$devisCount],['bon_commandes','Commandes',$bcCount],['bon_livraisons','Livraisons',$blCount],['employes','Équipe',$employesCount]] as [$route,$label,$count])
+                    <a href="{{ route($route.'.index') }}">{{ $label }} <b>{{ $count }}</b></a>
+                @endforeach
+            </div>
+        </section>
+    </div>
+    <details class="filters mt-3">
+        <summary>Trésorerie, clients, produits et carburant</summary>
+        <div class="row g-4 pt-2">
+            <div class="col-md-6">
+                <h3 class="h6">Trésorerie · DH</h3>
+                @foreach(['Encaissements'=>$encaissementTotal,'Décaissements'=>$decaissementTotal,'Chèques débités'=>$totalDebit,'Chèques crédités'=>$totalCredit] as $label=>$value)
+                    <p>{{ $label }} · {{ number_format($value,2,',',' ') }}</p>
+                @endforeach
+                <p>Chèques · {{ $totalCheques }}</p>
+                @if($nextCheque)
+                    <p>Prochain chèque · {{ $nextCheque->numero }} · {{ $nextCheque->client?->nom }} · {{ $nextCheque->date?->format('d/m/Y') }} · {{ number_format($nextCheque->montant_debit,2,',',' ') }} DH</p>
+                @endif
+            </div>
+            <div class="col-md-6">
+                <h3 class="h6">Principaux clients</h3>
+                @forelse($topClients as $client)
+                    <p>{{ $client->nom_client }} · {{ number_format($client->total,2,',',' ') }} DH</p>
+                @empty
+                    <p>Aucune facture.</p>
+                @endforelse
+                <h3 class="h6">Produits les plus vendus</h3>
+                @foreach($topProducts as $product)
+                    <p>{{ $product->designation }} · {{ $product->qty }}</p>
+                @endforeach
+                <h3 class="h6">Carburant</h3>
+                @forelse($gazoilMonthly as $month)
+                    <p>{{ $month->month }}/{{ $month->year }} · {{ number_format($month->total,2,',',' ') }} DH</p>
+                @empty
+                    <p>Aucune dépense enregistrée.</p>
+                @endforelse
+            </div>
+        </div>
+    </details>
+</section>
 @endsection

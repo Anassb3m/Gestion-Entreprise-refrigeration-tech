@@ -1,32 +1,32 @@
 <?php
+
 namespace App\Policies;
 
-use App\Models\User;
 use App\Models\Rapport;
+use App\Models\User;
 
 class RapportPolicy
 {
-    /**
-     * Determine whether the user can view any rapports.
-     */
     public function viewAny(User $user): bool
     {
-        return $user->role === 'manager' || $user->role === 'admin';
+        return in_array($user->role, ['manager', 'admin', 'technicien'], true);
     }
 
-    /**
-     * Determine whether the user can view a rapport.
-     */
-    public function view(User $user, Rapport $rapport = null): bool
+    public function view(User $user, Rapport $rapport): bool
     {
-        return $user->role === 'manager' || $user->role === 'admin';
+        if (in_array($user->role, ['manager', 'admin'], true)) {
+            return true;
+        }
+
+        return $user->role === 'technicien'
+            && $user->employe_id !== null
+            && $rapport->technicians()
+                ->where('employes.id', $user->employe_id)
+                ->exists();
     }
 
-    /**
-     * Determine whether the user can create rapports.
-     */
     public function create(User $user): bool
     {
-        return $user->role === 'manager' || $user->role === 'admin' || $user->role === 'technicien';
+        return in_array($user->role, ['manager', 'admin', 'technicien'], true);
     }
 }
