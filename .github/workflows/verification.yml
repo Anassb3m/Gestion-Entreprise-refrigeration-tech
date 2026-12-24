@@ -70,6 +70,12 @@ jobs:
         run: python3 scripts/test-recovery.py
       - name: Run selected application workflows against disposable MariaDB
         env:
+          DB_CONNECTION: mysql
+          DB_DATABASE: azur_integration_test
+          DB_HOST: '127.0.0.1'
+          DB_USERNAME: azur_test
+          DB_SOCKET: ''
+          AZUR_MYSQL_INTEGRATION: '1'
           DB_PORT: ${{ job.services.database.ports[3306] }}
           DB_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
         run: php vendor/bin/phpunit --configuration phpunit.mysql.xml --colors=never
