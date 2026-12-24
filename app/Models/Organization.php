@@ -16,6 +16,15 @@ class Organization extends Model
         'timezone',
     ];
 
+    // Mirror the migration defaults on newly created in-memory models.
+    // Carbon 3 requires an explicit timezone instead of accepting null.
+    protected $attributes = [
+        'country_code' => 'MA',
+        'currency' => 'MAD',
+        'locale' => 'fr',
+        'timezone' => 'Africa/Casablanca',
+    ];
+
     protected $casts = ['billing_profile' => 'array'];
 
     public function issuer(): array

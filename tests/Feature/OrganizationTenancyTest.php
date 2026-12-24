@@ -20,6 +20,16 @@ class OrganizationTenancyTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_organization_defaults_are_available_before_and_after_refresh(): void
+    {
+        $organization = Organization::create(['name' => 'Synthetic organization', 'slug' => 'synthetic-timezone']);
+        $this->assertSame('Africa/Casablanca', $organization->timezone);
+        $this->assertSame('MAD', $organization->currency);
+        $this->assertSame('Africa/Casablanca', $organization->fresh()->timezone);
+        $custom = Organization::create(['name' => 'Synthetic UTC organization', 'slug' => 'synthetic-utc', 'timezone' => 'UTC']);
+        $this->assertSame('UTC', $custom->fresh()->timezone);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

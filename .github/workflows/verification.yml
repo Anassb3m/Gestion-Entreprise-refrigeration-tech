@@ -2,9 +2,9 @@ name: Build and verification
 
 on:
   push:
-    branches: [review/vps-snapshot]
+    branches: [review/vps-snapshot, main]
   pull_request:
-    branches: [review/vps-snapshot]
+    branches: [review/vps-snapshot, main]
 
 permissions:
   contents: read
@@ -12,7 +12,22 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
+    services:
+      database:
+        image: mariadb:11.8
+        env:
+          MARIADB_DATABASE: azur_integration_test
+          MARIADB_USER: azur_test
+          MARIADB_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
+          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
     env:
       APP_ENV: testing
       APP_URL: http://localhost
@@ -31,7 +46,7 @@ jobs:
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: '8.4'
-          extensions: ctype, curl, dom, fileinfo, iconv, intl, mbstring, pdo, pdo_sqlite, sqlite3, tokenizer, xml, xmlreader, xmlwriter, zip, gd, exif
+          extensions: ctype, curl, dom, fileinfo, iconv, intl, mbstring, pdo, pdo_mysql, pdo_sqlite, sqlite3, tokenizer, xml, xmlreader, xmlwriter, zip, gd, exif
           tools: composer:2.11.4
           coverage: none
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -39,6 +54,8 @@ jobs:
           node-version: '24.24.0'
       - name: Install locked PHP dependencies
         run: composer install --no-interaction --prefer-dist --no-scripts --no-plugins
+      - name: Check locked PHP platform requirements
+        run: composer check-platform-reqs --lock
       - name: Generate disposable application key
         run: |
           php -r 'echo "APP_KEY=base64:".base64_encode(random_bytes(32)).PHP_EOL;' > .env
@@ -51,3 +68,29 @@ jobs:
         run: php vendor/bin/phpunit --colors=never
       - name: Verify synthetic demo backup recovery and missing attachments
         run: python3 scripts/test-recovery.py
+      - name: Run selected application workflows against disposable MariaDB
+        env:
+          DB_PORT: ${{ job.services.database.ports[3306] }}
+          DB_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
+        run: php vendor/bin/phpunit --configuration phpunit.mysql.xml --colors=never
+
+  advisory-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          tools: composer:2.11.4
+          coverage: none
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24.24.0'
+      - name: Audit PHP lockfile (including development dependencies)
+        run: composer audit --locked --format=summary
+      - name: Audit npm lockfile (including development dependencies)
+        if: always()
+        run: npm audit --audit-level=low

@@ -35,7 +35,7 @@ The task-planning controller contains role checks and an assigned-technician com
 
 ## Technology
 
-- PHP 8.1+ and Laravel 10
+- PHP 8.4 and Laravel 12
 - Eloquent ORM and relational database migrations
 - Blade-based application views, Vite and Bootstrap
 - Dompdf for document generation
@@ -47,7 +47,7 @@ Key entry points: [web routes](routes/web.php), [task-planning controller](app/H
 
 See [clean installation and verification](docs/verification.md) for the locked dependency installs, isolated PHPUnit tests, frontend build and synthetic backup recovery drill. The commands use disposable synthetic data only.
 
-The verified local setup exercises authorization and organization scoping, work-order state and reporting, invoice and inventory workflows, employee invitations, password recovery, hosted-demo isolation and recoverability. These are concrete application-level checks, not a full security, performance or production audit.
+The verified local setup exercises authorization and organization scoping, work-order state and reporting, invoice and inventory workflows, employee invitations, password recovery, hosted-demo isolation and recoverability. The selected integration suite also runs on a real disposable MariaDB server using Laravel’s MySQL connection. See [security and release assurance](docs/security-assurance.md) for dated test and dependency-audit results, migration risks, and the remaining production gates.
 
 ## Project status
 
