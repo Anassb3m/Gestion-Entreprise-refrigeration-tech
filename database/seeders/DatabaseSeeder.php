@@ -2,20 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\Organization;
+use App\Support\CurrentOrganization;
 use Illuminate\Database\Seeder;
-use Database\Seeders\EmployeSeeder;
-use Database\Seeders\UserSeeder;
-use Database\Seeders\ClientSeeder;
-use Database\Seeders\TachePlanningSeeder;
-use Database\Seeders\FactureSeeder;
-use Database\Seeders\FournisseurSeeder;
-use Database\Seeders\ArticleSeeder;
-use Database\Seeders\ChequeSeeder;
-use Database\Seeders\GazoilSeeder;
-use Database\Seeders\OperationCaisseSeeder;
-use Database\Seeders\TrimestreSeeder;
-use Database\Seeders\EncaissementClientSeeder;
-use Database\Seeders\RapportSeeder;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -24,6 +14,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (! app()->environment('local', 'testing')) {
+            throw new RuntimeException('Demo seeders must not be run in production.');
+        }
+
+        $organization = Organization::firstOrCreate(
+            ['slug' => 'demo-refrigeration'],
+            ['name' => 'Demo Refrigeration']
+        );
+        app(CurrentOrganization::class)->set($organization);
+
         $this->call([
             ClientSeeder::class,
             TrimestreSeeder::class,

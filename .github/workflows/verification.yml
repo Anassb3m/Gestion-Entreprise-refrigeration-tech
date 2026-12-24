@@ -1,0 +1,53 @@
+name: Build and verification
+
+on:
+  push:
+    branches: [review/vps-snapshot]
+  pull_request:
+    branches: [review/vps-snapshot]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      APP_ENV: testing
+      APP_URL: http://localhost
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      DATABASE_URL: ''
+      CACHE_DRIVER: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      HOSTED_DEMO: 'false'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          extensions: ctype, curl, dom, fileinfo, iconv, intl, mbstring, pdo, pdo_sqlite, sqlite3, tokenizer, xml, xmlreader, xmlwriter, zip, gd, exif
+          tools: composer:2.11.4
+          coverage: none
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24.24.0'
+      - name: Install locked PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-scripts --no-plugins
+      - name: Generate disposable application key
+        run: |
+          php -r 'echo "APP_KEY=base64:".base64_encode(random_bytes(32)).PHP_EOL;' > .env
+          php artisan package:discover
+      - name: Install locked frontend dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build production frontend assets
+        run: npm run build
+      - name: Run application tests
+        run: php vendor/bin/phpunit --colors=never
+      - name: Verify synthetic demo backup recovery and missing attachments
+        run: python3 scripts/test-recovery.py

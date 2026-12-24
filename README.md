@@ -1,6 +1,6 @@
 # Refrigeration Service Management — Laravel
 
-> **Source snapshot (24 December 2026):** This review branch contains the extended work-order, organization scoping, field report, inventory, billing and payment implementation recovered from the VPS demonstration. It excludes the environment configuration, runtime database, private attachments and demo access credentials. The deployed bundle did not contain the complete newer test suite or original frontend build source. This is intentional source-review evidence, not a verified production or reproducible release. The original main branch and live deployment are unchanged.
+> **Reviewed source (24 December 2026):** This branch combines the extended application recovered from the VPS demonstration with the original development frontend and test source, sanitized for public review. It excludes live environment configuration, real databases, private attachments and hosted demo credentials. The reviewed branch is not deployed; the main branch and live application are unchanged.
 
 
 A business operations application designed for a refrigeration and technical-maintenance company. It brings service jobs, staff activity, stock records and commercial documents into one workflow rather than relying on disconnected tools.
@@ -43,28 +43,11 @@ The task-planning controller contains role checks and an assigned-technician com
 
 Key entry points: [web routes](routes/web.php), [task-planning controller](app/Http/Controllers/TachePlanningController.php), [backend dependencies](composer.json) and [frontend dependencies](package.json).
 
-## Local setup
+## Local setup and verification
 
-Use a disposable local database with fictional records. Review the configuration and dependencies before use; never reuse production credentials or import real customer records.
+See [clean installation and verification](docs/verification.md) for the locked dependency installs, isolated PHPUnit tests, frontend build and synthetic backup recovery drill. The commands use disposable synthetic data only.
 
-```bash
-composer install
-# Create .env from the available example/configuration; set local database settings.
-php artisan key:generate
-php artisan migrate
-npm install
-npm run build
-php artisan serve
-```
-
-## Verification
-
-```bash
-# Run with isolated test configuration
-php artisan test
-```
-
-The repository contains a PHPUnit configuration. A clean local build, application tests and full authorization checks are separate verification tasks; no passing build or customer performance metric is asserted here.
+The verified local setup exercises authorization and organization scoping, work-order state and reporting, invoice and inventory workflows, employee invitations, password recovery, hosted-demo isolation and recoverability. These are concrete application-level checks, not a full security, performance or production audit.
 
 ## Project status
 
